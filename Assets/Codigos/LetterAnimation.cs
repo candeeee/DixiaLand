@@ -1,90 +1,67 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI; // 🧩 Necesario para manejar colores en UI (Image)
+using UnityEngine.UI;
 
 public class LetterAnimation : MonoBehaviour
 {
-    public Image image; // 🎨 Referencia a la imagen del botón/letra
+    public Image image;
+    public Button boton;
 
-    private Vector3 originalScale; // 📏 Guarda el tamaño original
-    private Vector3 originalPosition; // 📍 Guarda la posición original
-    private Color originalColor; // 🎨 Guarda el color original
+    private Vector3 originalScale;
+    private Vector3 originalPosition;
+    private Color originalColor;
+
+    private bool yaUsada = false;
 
     void Awake()
     {
-        originalScale = transform.localScale; // 📏 Guardamos el tamaño inicial
-        originalPosition = transform.localPosition; // 📍 Guardamos la posición inicial
+        originalScale = transform.localScale;
+        originalPosition = transform.localPosition;
 
         if (image != null)
-            originalColor = image.color; // 🎨 Guardamos el color original
+            originalColor = image.color;
     }
 
-    // 🟢 ANIMACIÓN DE CORRECTO (Bounce + verde)
-    public IEnumerator CorrectAnimation()
+    // 🔥 SE LLAMA CUANDO TOCAN EL BOTÓN
+    public void AlPresionar()
     {
-        Vector3 biggerScale = originalScale * 1.2f; // 🔍 Tamaño un poco más grande
+        if (yaUsada) return;
 
-        float duration = 0.1f; // ⏱ Tiempo de animación
+        yaUsada = true;
+
+        // 🔒 desactivar botón
+        if (boton != null)
+            boton.interactable = false;
+
+        // 🎨 gris
+        if (image != null)
+            image.color = new Color(0.6f, 0.6f, 0.6f, 0.5f);
+
+        // ✨ animación
+        StartCoroutine(PopAnimacion());
+    }
+
+    IEnumerator PopAnimacion()
+    {
+        Vector3 bigger = originalScale * 1.2f;
         float time = 0;
 
-        // 🎨 Cambiamos a verde
-        if (image != null)
-            image.color = Color.green;
-
-        // ⬆️ Agrandar
-        while (time < duration)
+        while (time < 0.1f)
         {
-            transform.localScale = Vector3.Lerp(originalScale, biggerScale, time / duration); // 🔄 Interpolación suave
-            time += Time.deltaTime; // ⏱ Avanza el tiempo
-            yield return null; // ⏭ Espera al siguiente frame
+            transform.localScale = Vector3.Lerp(originalScale, bigger, time / 0.1f);
+            time += Time.deltaTime;
+            yield return null;
         }
 
         time = 0;
 
-        // ⬇️ Volver al tamaño original
-        while (time < duration)
+        while (time < 0.1f)
         {
-            transform.localScale = Vector3.Lerp(biggerScale, originalScale, time / duration); // 🔄 Vuelve suavemente
+            transform.localScale = Vector3.Lerp(bigger, originalScale, time / 0.1f);
             time += Time.deltaTime;
             yield return null;
         }
 
-        transform.localScale = originalScale; // 📏 Asegura tamaño exacto
-
-        yield return new WaitForSeconds(0.1f); // ⏳ Pequeña pausa
-
-        // 🎨 Volver al color original
-        if (image != null)
-            image.color = originalColor;
-    }
-
-    // 🔴 ANIMACIÓN DE ERROR (Shake + rojo)
-    public IEnumerator IncorrectAnimation()
-    {
-        float duration = 0.2f; // ⏱ Duración del shake
-        float strength = 10f; // 💥 Intensidad del movimiento
-
-        float time = 0;
-
-        // 🎨 Cambiamos a rojo
-        if (image != null)
-            image.color = Color.red;
-
-        while (time < duration)
-        {
-            float offsetX = Random.Range(-1f, 1f) * strength; // 🎲 Movimiento aleatorio izquierda/derecha
-            transform.localPosition = originalPosition + new Vector3(offsetX, 0, 0); // 📍 Aplicamos el movimiento
-
-            time += Time.deltaTime;
-            yield return null;
-        }
-
-        transform.localPosition = originalPosition; // 📍 Volvemos a posición original
-
-        yield return new WaitForSeconds(0.1f); // ⏳ Pequeña pausa
-
-        // 🎨 Volver al color original
-        if (image != null)
-            image.color = originalColor;
+        transform.localScale = originalScale;
     }
 }

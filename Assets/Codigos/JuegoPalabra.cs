@@ -1,19 +1,19 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using System;
+using System.Collections.Generic;
 
 public class JuegoPalabra : MonoBehaviour
 {
     // ==============================
-    // 📚 PALABRAS POR NIVEL
+    // PALABRAS POR NIVEL
     // ==============================
-    public string[] nivel1 = { "CASA" };               // Nivel 1: 4 letras
-    public string[] nivel2 = { "PERRO", "MANOS" };     // Nivel 2: 5 letras
-    public string[] nivel3 = { "PELOTA", "VENTANA" };  // Nivel 3: 6-7 letras
+    public string[] nivel1 = { "CASA" };
+    public string[] nivel2 = { "PERRO", "MANOS" };
+    public string[] nivel3 = { "PELOTA", "CONEJO" };
 
     // ==============================
-    // 🧠 CONTROL DEL JUEGO
+    // CONTROL DEL JUEGO
     // ==============================
     int nivelActual = 1;
     int indicePalabra = 0;
@@ -21,29 +21,39 @@ public class JuegoPalabra : MonoBehaviour
     int posicionActual = 0;
 
     // ==============================
-    // 🎮 REFERENCIAS DE UNITY
+    // RESULTADOS
     // ==============================
-    public GameObject slotPrefab;       // Prefab de slot (Image + Text)
-    public Transform slotsPanel;        // Panel donde se instancian los slots
+    int correctas = 0;
+    int incorrectas = 0;
 
-    public Image[] slots;               // Fondo de cada slot
-    public TextMeshProUGUI[] letrasSlots; // Texto de cada slot
-
-    public GameObject panelFinal;       // Panel que aparece al terminar el juego
-
-    public GameObject botonPrefab;      // Prefab de botón con TextMeshPro
-    public Transform letrasPanel;       // Panel donde se crean los botones de letras
+    string palabraJugador = "";
+    List<string> errores = new List<string>();
 
     // ==============================
-    // 🚀 INICIO DEL JUEGO
+    // REFERENCIAS DE UNITY
+    // ==============================
+    public GameObject slotPrefab;
+    public Transform slotsPanel;
+
+    public Image[] slots;
+    public TextMeshProUGUI[] letrasSlots;
+
+    public PanelResultados panelFinal;
+
+    public GameObject botonPrefab;
+    public Transform letrasPanel;
+
+    // ==============================
+    // INICIO DEL JUEGO
     // ==============================
     void Start()
     {
+        ResultadosGlobales.Limpiar();
         CargarPalabra();
     }
 
     // ==============================
-    // 🔤 CUANDO EL JUGADOR TOCA UNA LETRA
+    // CUANDO EL JUGADOR TOCA UNA LETRA
     // ==============================
     public void SeleccionarLetra(string letra)
     {
@@ -52,13 +62,15 @@ public class JuegoPalabra : MonoBehaviour
 
         letrasSlots[posicionActual].text = letra;
 
+        palabraJugador += letra;
+
         if (letra == palabraActual[posicionActual].ToString())
         {
-            slots[posicionActual].color = new Color(0.6f, 1f, 0.6f); // Verde
+            slots[posicionActual].color = new Color(0.6f, 1f, 0.6f);
         }
         else
         {
-            slots[posicionActual].color = new Color(1f, 0.5f, 0.5f);   // Rojo
+            slots[posicionActual].color = new Color(1f, 0.5f, 0.5f);
         }
 
         posicionActual++;
@@ -70,55 +82,63 @@ public class JuegoPalabra : MonoBehaviour
     }
 
     // ==============================
-    // ✅ VERIFICAR SI LA PALABRA ES CORRECTA
+    // VERIFICAR PALABRA
     // ==============================
     bool VerificarPalabra()
     {
-        string resultado = "";
-        foreach (TextMeshProUGUI t in letrasSlots)
-            resultado += t.text;
-
-        return resultado == palabraActual;
+        return palabraJugador == palabraActual;
     }
 
     // ==============================
-    // 🔁 CUANDO TERMINA UNA PALABRA
+    // CUANDO TERMINA UNA PALABRA
     // ==============================
     void MostrarResultado()
     {
-        if (VerificarPalabra())
-        {
-            // Avanzar al siguiente nivel o palabra
-            if (nivelActual == 1)
-            {
-                nivelActual = 2;
-                indicePalabra = 0;
-            }
-            else if (nivelActual == 2)
-            {
-                indicePalabra++;
-                if (indicePalabra >= nivel2.Length)
-                {
-                    nivelActual = 3;
-                    indicePalabra = 0;
-                }
-            }
-            else if (nivelActual == 3)
-            {
-                panelFinal.SetActive(true);
-                return;
-            }
+        bool esCorrecta = VerificarPalabra();
 
-            CargarPalabra();
+        if (esCorrecta)
+        {
+            correctas++;
         }
         else
         {
-            Debug.Log("Intentar de nuevo");
+            incorrectas++;
+            errores.Add(palabraJugador + " -> " + palabraActual);
         }
+
+        palabraJugador = "";
+
+        if (nivelActual == 1)
+        {
+            nivelActual = 2;
+            indicePalabra = 0;
+        }
+        else if (nivelActual == 2)
+        {
+            indicePalabra++;
+
+            if (indicePalabra >= nivel2.Length)
+            {
+                nivelActual = 3;
+                indicePalabra = 0;
+            }
+        }
+        else if (nivelActual == 3)
+        {
+            indicePalabra++;
+
+            if (indicePalabra >= nivel3.Length)
+            {
+                panelFinal.MostrarResultados(correctas, incorrectas, errores);
+                return;
+            }
+        }
+
+        CargarPalabra();
     }
 
     // ==============================
-    // 🔤 CARGAR PALABRA SEGÚN NIVEL
+    // CARGAR PALABRA
     // ==============================
     void CargarPalabra()
     {
@@ -134,11 +154,10 @@ public class JuegoPalabra : MonoBehaviour
     }
 
     // ==============================
-    // 🧱 CREAR SLOTS DINÁMICOS
+    // CREAR SLOTS
     // ==============================
     void PrepararSlots()
     {
-        // Borra los slots anteriores
         foreach (Transform child in slotsPanel)
             Destroy(child.gameObject);
 
@@ -156,11 +175,10 @@ public class JuegoPalabra : MonoBehaviour
     }
 
     // ==============================
-    // 🔀 MEZCLAR LETRAS Y CREAR BOTONES
+    // CREAR BOTONES (🔥 MODIFICADO)
     // ==============================
     void CrearBotonesLetras()
     {
-        // Borra botones anteriores
         foreach (Transform child in letrasPanel)
             Destroy(child.gameObject);
 
@@ -169,16 +187,25 @@ public class JuegoPalabra : MonoBehaviour
         for (int i = 0; i < letrasDesordenadas.Length; i++)
         {
             GameObject boton = Instantiate(botonPrefab, letrasPanel);
+
             TextMeshProUGUI textoBoton = boton.GetComponentInChildren<TextMeshProUGUI>();
             textoBoton.text = letrasDesordenadas[i];
 
-            string letra = letrasDesordenadas[i]; // captura local para listener
-            boton.GetComponent<Button>().onClick.AddListener(() => SeleccionarLetra(letra));
+            string letra = letrasDesordenadas[i];
+
+            Button btn = boton.GetComponent<Button>();
+            LetterAnimation anim = boton.GetComponent<LetterAnimation>();
+
+            btn.onClick.AddListener(() =>
+            {
+                anim.AlPresionar();      // 🔥 animación + bloqueo
+                SeleccionarLetra(letra); // 🔤 tu lógica original
+            });
         }
     }
 
     // ==============================
-    // 🔀 FUNCION PARA MEZCLAR LETRAS
+    // MEZCLAR LETRAS
     // ==============================
     string[] MezclarLetras(string palabra)
     {
