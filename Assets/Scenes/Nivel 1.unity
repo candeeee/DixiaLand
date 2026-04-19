@@ -234,7 +234,7 @@ MonoBehaviour:
   - MANOS
   nivel3:
   - PELOTA
-  - VENTANA
+  - CONEJO
   slotPrefab: {fileID: 6554399795302820383, guid: 7c5e335ce3e8e6b4bb75f555475843df, type: 3}
   slotsPanel: {fileID: 379120255}
   slots: []
